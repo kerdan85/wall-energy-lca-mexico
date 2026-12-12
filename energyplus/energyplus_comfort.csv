@@ -1,43 +1,43 @@
 city,material,climate,pct_above,pct_below,kh_above,kh_below
 Mexico City,Concrete (ref.),present,1.28,45.74,29.33,3164.57
 Mexico City,Concrete (ref.),2050,2.4,36.79,65.92,2124.06
-Mexico City,Adobe-type block,present,0.04,48.08,0.36,3066.83
-Mexico City,Adobe-type block,2050,0.16,36.47,2.18,1928.35
-Mexico City,Volcanic stone (recinto),present,6.71,36.11,277.05,2447.82
-Mexico City,Volcanic stone (recinto),2050,9.63,28.29,446.47,1648.72
-Mexico City,Tepetate ashlar,present,0.0,54.39,0.0,3029.5
-Mexico City,Tepetate ashlar,2050,0.0,36.9,0.0,1742.89
-Mexico City,SBC block (solid),present,0.23,44.51,4.04,2793.55
-Mexico City,SBC block (solid),2050,0.79,33.74,12.99,1761.15
-Mexico City,SBC block (hollow),present,0.68,48.98,11.73,3484.2
-Mexico City,SBC block (hollow),2050,1.55,39.86,33.48,2351.18
+Mexico City,Adobe-type block,present,0.28,38.36,4.68,2285.79
+Mexico City,Adobe-type block,2050,0.99,27.85,16.15,1391.53
+Mexico City,Volcanic stone (recinto),present,1.71,47.97,41.99,3612.78
+Mexico City,Volcanic stone (recinto),2050,3.08,39.77,89.99,2509.85
+Mexico City,Tepetate ashlar,present,0.01,27.48,0.11,1438.74
+Mexico City,Tepetate ashlar,2050,0.09,17.45,1.01,753.52
+Mexico City,SBC block (solid),present,0.54,40.24,9.39,2441.02
+Mexico City,SBC block (solid),2050,1.4,30.0,28.1,1520.08
+Mexico City,SBC block (hollow),present,1.24,45.36,26.46,3111.54
+Mexico City,SBC block (hollow),2050,2.32,36.16,61.66,2077.4
 Mexico City,Concrete + EPS (insulated),present,0.16,24.99,1.91,1186.72
 Mexico City,Concrete + EPS (insulated),2050,0.44,14.54,6.63,586.94
 Merida,Concrete (ref.),present,32.21,3.37,1958.96,119.88
 Merida,Concrete (ref.),2050,41.04,2.3,2816.49,65.36
-Merida,Adobe-type block,present,28.93,2.67,1304.94,83.37
-Merida,Adobe-type block,2050,39.28,1.67,2105.99,41.63
-Merida,Volcanic stone (recinto),present,40.26,3.51,3295.78,145.12
-Merida,Volcanic stone (recinto),2050,48.09,2.49,4317.61,85.1
-Merida,Tepetate ashlar,present,19.37,1.05,580.18,17.77
-Merida,Tepetate ashlar,2050,32.24,0.42,1199.54,4.96
-Merida,SBC block (solid),present,31.24,2.6,1577.62,77.96
-Merida,SBC block (solid),2050,41.58,1.6,2432.97,38.43
-Merida,SBC block (hollow),present,30.2,3.5,1714.9,126.93
-Merida,SBC block (hollow),2050,38.9,2.42,2522.95,69.86
+Merida,Adobe-type block,present,34.88,2.43,1807.61,73.19
+Merida,Adobe-type block,2050,45.14,1.49,2742.49,36.08
+Merida,Volcanic stone (recinto),present,31.82,4.17,2100.9,173.55
+Merida,Volcanic stone (recinto),2050,39.69,2.97,2932.62,102.91
+Merida,Tepetate ashlar,present,33.58,0.66,1285.62,10.52
+Merida,Tepetate ashlar,2050,47.27,0.2,2240.02,2.77
+Merida,SBC block (solid),present,33.97,2.47,1823.3,73.1
+Merida,SBC block (solid),2050,44.27,1.48,2740.89,35.89
+Merida,SBC block (hollow),present,32.49,3.32,1967.06,120.03
+Merida,SBC block (hollow),2050,41.41,2.28,2830.18,65.54
 Merida,Concrete + EPS (insulated),present,32.06,0.13,1191.86,1.1
 Merida,Concrete + EPS (insulated),2050,47.62,0.04,2154.6,0.15
 Hermosillo,Concrete (ref.),present,44.77,13.26,5077.32,968.26
 Hermosillo,Concrete (ref.),2050,50.79,10.6,6499.37,699.56
-Hermosillo,Adobe-type block,present,41.27,13.14,4099.66,899.15
-Hermosillo,Adobe-type block,2050,47.43,10.34,5438.33,625.88
-Hermosillo,Volcanic stone (recinto),present,52.75,10.7,7353.53,836.68
-Hermosillo,Volcanic stone (recinto),2050,58.15,8.6,8948.44,618.35
-Hermosillo,Tepetate ashlar,present,35.23,13.43,2905.92,825.72
-Hermosillo,Tepetate ashlar,2050,42.61,10.34,4139.01,538.73
-Hermosillo,SBC block (solid),present,43.39,12.27,4525.79,836.59
-Hermosillo,SBC block (solid),2050,49.66,9.6,5921.85,584.03
-Hermosillo,SBC block (hollow),present,42.87,14.15,4645.73,1036.73
-Hermosillo,SBC block (hollow),2050,48.77,11.28,6017.99,748.73
+Hermosillo,Adobe-type block,present,45.96,10.74,5030.69,734.08
+Hermosillo,Adobe-type block,2050,52.51,8.29,6486.69,508.48
+Hermosillo,Volcanic stone (recinto),present,44.82,14.11,5281.31,1106.33
+Hermosillo,Volcanic stone (recinto),2050,50.54,11.52,6689.68,816.34
+Hermosillo,Tepetate ashlar,present,45.65,8.65,4447.56,502.78
+Hermosillo,Tepetate ashlar,2050,52.87,6.06,5939.79,318.53
+Hermosillo,SBC block (solid),present,45.54,11.21,4974.84,762.38
+Hermosillo,SBC block (solid),2050,51.99,8.75,6425.19,531.68
+Hermosillo,SBC block (hollow),present,45.03,13.05,5106.49,953.72
+Hermosillo,SBC block (hollow),2050,50.99,10.41,6531.53,688.33
 Hermosillo,Concrete + EPS (insulated),present,44.21,7.22,4012.02,360.41
 Hermosillo,Concrete + EPS (insulated),2050,51.56,4.82,5515.38,208.76

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Review variants: dwelling position in the terrace and roof, rendered walls, reflective coating,
+"""Review variants: dwelling position in the terrace and roof, bare (unrendered) walls, reflective coating,
 and the effect of a 10% measurement uncertainty on the Monte-Carlo probabilities.
 
 Inputs : inputs/energyplus_variants.csv (../energyplus/run_variants.py)
@@ -52,20 +52,21 @@ def ev(v, c, m, **kw):
     finally:
         M.Aw = aw0
 
-OUT = {"AW": AWV, "LABEL": LABEL, "dwelling": {}, "rendered": {}, "cool_paint": {}, "u10": {}, "household": {}}
+OUT = {"AW": AWV, "LABEL": LABEL, "dwelling": {}, "bare": {}, "cool_paint": {}, "u10": {}, "household": {}}
 for v in AWV:
     OUT["dwelling"][v] = {c: {m: {k: ev(v, c, m)[k] for k in ("dCO2", "dC", "op", "prod", "tr")} for m in M.ALT} for c in M.CLIM}
     OUT.setdefault("dwelling_household", {})[v] = {c: {m: ev(v, c, m, ce=1.2)["dC"] for m in M.ALT} for c in M.CLIM}
     OUT["dwelling"][v]["need"] = {c: {m: sum(hc_of(v, c, m)) for m in M.MATS + [INS]} for c in M.CLIM}
 
-# rendered walls: every alternative at the absorptance of the reference (0.65); the benchmark already has it
+# bare walls: every alternative with the solar absorptance of its unrendered unit (sensitivity to the
+# rendered base case, absorptance 0.65); concrete and the insulated benchmark keep 0.65
 for c in M.CLIM:
-    OUT["rendered"][c] = {}
+    OUT["bare"][c] = {}
     for m in M.ALT:
         mm = SOLID if m == CC else m
-        hc = M.HC[c][m] if m == INS else COL[c][mm]
+        hc = COL[c][mm] if mm in COL[c] else M.HC[c][m]
         e = M.evaluate(c, m, hc=hc)
-        OUT["rendered"][c][m] = dict(dCO2=e["dCO2"], dC=e["dC"], need=sum(hc))
+        OUT["bare"][c][m] = dict(dCO2=e["dCO2"], dC=e["dC"], need=sum(hc))
 
 # reflective coating on the concrete wall (absorptance 0.25), detached base dwelling: operational offset only
 for c in M.CLIM:
@@ -78,8 +79,9 @@ for c in M.CLIM:
 for c in M.CLIM:
     OUT["household"][c] = {m: M.SCEN[c][m]["tariff_low"]["dC"] for m in M.ALT}
 
-# Monte-Carlo with a 10% relative standard uncertainty on every measured U (same samples, deviations doubled)
-uU10 = {m: 1 + 2 * (M.uU[m] - 1) for m in M.uU}
+# Monte-Carlo with a 10% relative standard uncertainty on every U (same samples, deviations rescaled)
+uU10 = {m: 1 + (M.uU[m] - 1) * 0.10 / M.U_UNC.get(m, M.U_UNC_INS) for m in M.MATS + [INS]}
+uU10[CC] = uU10[SOLID]
 def dem10(c, m):
     d = M.DER[c][m]; h0, c0 = M.HC[c][m]
     h = np.clip(h0 + d["hU"] * (uU10[m] - 1) + d["hK"] * (M.uK[m] - 1), 0, None)
@@ -112,11 +114,11 @@ json.dump(OUT, open(os.path.join(HERE, "variants_results.json"), "w"), indent=1,
 sh = lambda m: m.split(" (")[0][:14] + (" cc" if "city-cast" in m else "") + (" INS" if "EPS" in m else "")
 print("\nAreas (m2) for embodied carbon and cost:", {k: round(v, 1) for k, v in AWV.items()})
 for c in M.CLIM:
-    print(f"\n=== {c} === dCO2 (t) by dwelling variant | rendered | P(co2>0) 5% vs 10% U")
-    print("   ", "".join(f"{v:>10s}" for v in AWV), "  render   p5%  p10%")
+    print(f"\n=== {c} === dCO2 (t) by dwelling variant | bare | P(co2>0) 5% vs 10% U")
+    print("   ", "".join(f"{v:>10s}" for v in AWV), "    bare   pMC  p10%")
     for m in M.ALT:
         print(f" {sh(m):18s}" + "".join(f"{OUT['dwelling'][v][c][m]['dCO2']:10.1f}" for v in AWV)
-              + f"{OUT['rendered'][c][m]['dCO2']:9.1f}  {OUT['u10'][c][m]['pco2_5']:.2f}  {OUT['u10'][c][m]['pco2']:.2f}")
+              + f"{OUT['bare'][c][m]['dCO2']:9.1f}  {OUT['u10'][c][m]['pco2_5']:.2f}  {OUT['u10'][c][m]['pco2']:.2f}")
     cp = OUT["cool_paint"][c]
     print(" LPG heating (eta 0.85):", {sh(m): round(OUT["lpg"][0.85][c][m], 1) for m in M.ALT})
     print(f" reflective coating on concrete: need {cp['need_ref']:.1f} -> {cp['need']:.1f}, op offset {cp['op_t']:.1f} t, PV {cp['pv_usd']:.0f} USD")

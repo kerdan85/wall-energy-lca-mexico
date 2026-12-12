@@ -15,7 +15,7 @@ INK,MUT,GREEN,VERM=S.INK,S.MUT,S.GREEN,S.VERM
 R=json.load(open(f"{OUT}/robust_results.json"))
 CLIM=["CDMX","Warm-subhumid","Hot-arid"]; LAB=[S.CLIMLAB[c] for c in CLIM]
 REF="Concrete (ref.)"
-ORD=["Tepetate ashlar","SBC block (solid)","Adobe-type block","Concrete (ref.)","SBC block (hollow)","Volcanic stone (recinto)"]
+ORD=["Tepetate ashlar","Adobe-type block","SBC block (solid)","SBC block (hollow)","Concrete (ref.)","Volcanic stone (recinto)"]
 ALT=[m for m in ORD if m!=REF]; ALT.insert(ALT.index("SBC block (solid)")+1,"SBC block (solid, city-cast)")
 INS="Concrete + EPS (insulated)"; HAS_INS=INS in R["BASE"]["CDMX"]
 if HAS_INS: ALT.append(INS); ORD=ORD+[INS]
@@ -28,7 +28,9 @@ fig,(a,b)=plt.subplots(1,2,figsize=(7.4,3.3),gridspec_kw={"width_ratios":[1.15,1
 x=np.arange(len(ORD)); w=0.26
 for i,c in enumerate(CLIM):
     v=np.array([sum(R["HC"][c][m]) for m in ORD]); lo=np.array([R["BAND"][c][m][0] for m in ORD]); hi=np.array([R["BAND"][c][m][1] for m in ORD])
-    a.bar(x+(i-1)*w,v,w,color=S.CLIMCOL[c],label=LAB[i],linewidth=0,zorder=3)
+    hh_=np.array([R["HC"][c][m][0] for m in ORD]); cc_=np.array([R["HC"][c][m][1] for m in ORD])
+    a.bar(x+(i-1)*w,hh_,w,color=S.CLIMCOL[c],label=LAB[i],linewidth=0,zorder=3)
+    a.bar(x+(i-1)*w,cc_,w,bottom=hh_,color=S.CLIMCOL[c],alpha=0.72,hatch="////",edgecolor="white",linewidth=0,zorder=3)
     a.errorbar(x+(i-1)*w,v,yerr=[v-lo,hi-v],fmt="none",ecolor=INK,elinewidth=0.6,capsize=1.4,capthick=0.6,zorder=4)
     for xi,vv,hh in zip(x+(i-1)*w,v,hi): a.text(xi,hh+2.5,f"{vv:.0f}",ha="center",va="bottom",fontsize=5.2,color=MUT)
     e=[100*(sum(R["HCT"][c][m])-sum(R["HC"][c][m]))/sum(R["HC"][c][m]) for m in ORD]
@@ -36,9 +38,11 @@ for i,c in enumerate(CLIM):
     b.bar_label(bb,labels=[f"{k:+.0f}" for k in e],padding=1.2,fontsize=5.2,color=MUT)
 for ax in (a,b):
     ax.set_xticks(x); ax.set_xticklabels([SH[m] for m in ORD],fontsize=6.3); S.despine(ax); gy(ax)
-a.set_ylabel("Annual heating + cooling need\n(kWh m$^{-2}$ yr$^{-1}$, thermal)"); a.set_ylim(0,1.38*max(v for c in R["BAND"] for m in R["BAND"][c] for v in R["BAND"][c][m]))
-a.legend(loc="upper left",fontsize=6.6,handlelength=1.0,borderaxespad=0.2)
-b.axhline(0,color=INK,lw=0.8); b.set_ylabel("Error of tabulated-input prediction (%)"); b.set_ylim(-18,66)
+a.set_ylabel("Annual heating + cooling demand\n(kWh m$^{-2}$ yr$^{-1}$, thermal)"); a.set_ylim(0,1.38*max(v for c in R["BAND"] for m in R["BAND"][c] for v in R["BAND"][c][m]))
+_h,_l=a.get_legend_handles_labels()
+_h+=[Patch(fc="#777",label="Heating (solid)"),Patch(fc="#777",alpha=0.72,hatch="////",ec="white",label="Cooling (hatched)")]
+a.legend(handles=_h,loc="upper left",fontsize=6.4,handlelength=1.0,borderaxespad=0.2)
+b.axhline(0,color=INK,lw=0.8); b.set_ylabel("Difference in predicted demand,\ntabulated vs measured $U$ (%)"); b.set_ylim(-18,66)
 w=0.26
 S.panel(a,"a",x=-0.16); S.panel(b,"b",x=-0.17)
 plt.tight_layout(); plt.savefig(f"{OUT}/nat_operclimate.png"); plt.close()
@@ -129,7 +133,7 @@ Ut={"Concrete (ref.)":3.00,"Adobe-type block":2.44,"Volcanic stone (recinto)":3.
 o1=sorted(Um,key=lambda m:Um[m]); fig,ax=plt.subplots(figsize=(5.6,3.3)); x=np.arange(6); w=0.38
 ax.bar(x-w/2,[Ut[m] for m in o1],w,color="#c9ced2",linewidth=0,label="Tabulated or declared",zorder=3)
 ax.bar(x+w/2,[Um[m] for m in o1],w,color=BLUE,linewidth=0,label="Measured (heat-flow meter)",zorder=3)
-ax.errorbar(x+w/2,[Um[m] for m in o1],yerr=[0.10*Um[m] for m in o1],fmt="none",ecolor=INK,elinewidth=0.7,capsize=2,capthick=0.7,zorder=4)
+ax.errorbar(x+w/2,[Um[m] for m in o1],yerr=[2*R["U_UNC"][m]*Um[m] for m in o1],fmt="none",ecolor=INK,elinewidth=0.7,capsize=2,capthick=0.7,zorder=4)
 for xi,m in zip(x,o1):
     d=100*(Um[m]-Ut[m])/Ut[m]; ax.text(xi+w/2,Um[m]*1.10+0.05,(f"{d:+.0f}%").replace("-","\u2212"),ha="center",va="bottom",fontsize=6.8,color=INK)
 ax.set_xticks(x); ax.set_xticklabels([SH[m] for m in o1],fontsize=7.2); ax.set_ylabel("Wall transmittance $U$ (W m$^{-2}$ K$^{-1}$)")

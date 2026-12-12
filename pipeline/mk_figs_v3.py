@@ -70,9 +70,14 @@ plt.tight_layout(); plt.savefig(f"{OUT}/nat_multicat.png"); plt.close()
 ph=Image.open(f"{OUT}/assets/house_photo.png"); db=Image.open(f"{OUT}/assets/house_db.png")
 # crop away the burned-in panel tags of the source figure
 ph=ph.crop((0,int(ph.size[1]*0.12),ph.size[0],ph.size[1])); db=db.crop((int(db.size[0]*0.10),int(db.size[1]*0.10),db.size[0],db.size[1]))
-fig=plt.figure(figsize=(7.3,2.75))
-a1=fig.add_axes([0.005,0.03,0.285,0.88]); a1.imshow(ph); a1.axis("off")
-a2=fig.add_axes([0.305,0.03,0.375,0.88]); a2.imshow(db); a2.axis("off")
+# trim the model view to a squarer frame so that panels a and b have the same height
+_w,_h=db.size; _tw=int(_h*1.30); _l=max(0,int((_w-_tw)*0.55)); db=db.crop((_l,0,min(_w,_l+_tw),_h))
+FIGW,FIGH=7.3,2.75; HF=0.74; Y0=0.09
+fig=plt.figure(figsize=(FIGW,FIGH))
+_w1=HF*FIGH*ph.size[0]/ph.size[1]/FIGW; _w2=HF*FIGH*db.size[0]/db.size[1]/FIGW
+a1=fig.add_axes([0.005,Y0,_w1,HF]); a1.imshow(ph,aspect="auto"); a1.axis("off")
+a2=fig.add_axes([0.005+_w1+0.015,Y0,_w2,HF]); a2.imshow(db,aspect="auto"); a2.axis("off")
+print("house3d panel widths",round(_w1,3),round(_w2,3))
 a3=fig.add_axes([0.695,0.02,0.305,0.93]); a3.set_xlim(0,1); a3.set_ylim(0,1); a3.axis("off")
 # two-room chamber: warm room | test wall | cold room
 WARM="#f4e6d8"; COLD="#e1e9f0"; WALL="#c9bfae"; MORT="#efe9df"
@@ -89,14 +94,14 @@ a3.text(0.50,0.885,"Test wall (~1 m$^2$)",ha="center",va="bottom",fontsize=6.2,c
 a3.add_patch(Rectangle((wx-0.022,0.50),0.022,0.12,fc="#33414e",ec="none"))
 a3.annotate("heat-flux\nplate, $q$",xy=(wx-0.022,0.60),xytext=(0.17,0.62),fontsize=5.8,ha="center",va="center",color=INK,
             arrowprops=dict(arrowstyle="-",color=INK,lw=0.5))
-for xx,lab,tx in ((wx-0.004,"$T_{si}$",0.30),(wx+ww+0.004,"$T_{se}$",0.70)):
+for xx,lab,tx in ((wx-0.004,"$T_{\\mathrm{si}}$",0.30),(wx+ww+0.004,"$T_{\\mathrm{se}}$",0.70)):
     a3.plot([xx],[0.44],"o",ms=3.2,color="#8a5a2b"); a3.annotate(lab,xy=(xx,0.44),xytext=(tx,0.40),fontsize=6.4,ha="center",va="center",color=INK,arrowprops=dict(arrowstyle="-",color=INK,lw=0.5))
-for xx,lab in ((0.10,"$T_i$"),(0.90,"$T_e$")):
+for xx,lab in ((0.10,"$T_\\mathrm{i}$"),(0.90,"$T_\\mathrm{e}$")):
     a3.plot([xx],[0.52],"^",ms=3.4,color=INK); a3.text(xx,0.47,lab,ha="center",va="top",fontsize=6.2,color=INK)
 a3.annotate("",xy=(0.72,0.66),xytext=(0.28,0.66),arrowprops=dict(arrowstyle="-|>",color="#8a5a2b",lw=1.4))
 # reduction
-a3.text(0.50,0.215,"$\\Lambda=\\sum q\\,/\\sum (T_{si}-T_{se})$",ha="center",va="center",fontsize=6.8,color=INK)
-a3.text(0.50,0.115,"$U=1/(1/\\Lambda+R_{si}+R_{se})$",ha="center",va="center",fontsize=6.8,color=INK)
+a3.text(0.50,0.215,"$\\Lambda=\\sum q\\,/\\sum (T_{\\mathrm{si}}-T_{\\mathrm{se}})$",ha="center",va="center",fontsize=6.8,color=INK)
+a3.text(0.50,0.115,"$U=1/(1/\\Lambda+R_{\\mathrm{si}}+R_{\\mathrm{se}})$",ha="center",va="center",fontsize=6.8,color=INK)
 a3.text(0.50,0.025,"ISO 9869-1 · ISO 6946",ha="center",va="center",fontsize=5.6,color=MUT)
 for ax_,l in ((a1,"a"),(a2,"b"),(a3,"c")): ax_.text(0.0,1.04 if ax_ is not a3 else 0.985,l,transform=ax_.transAxes,fontsize=10,fontweight="bold",va="bottom" if ax_ is not a3 else "top")
 plt.savefig(f"{OUT}/nat_house3d.png",dpi=350,facecolor="white"); plt.close()

@@ -4,8 +4,10 @@ Writes, in the output folder:
   energyplus_results.csv        6 walls x 2 U sets x 3 cities (heating, cooling kWh/m2 of 73.45 m2)
   energyplus_perturbations.csv  derivative and check runs used by mk_robust.py
 Wall inputs follow the manuscript (Tables 3-4): thickness, density, specific heat, measured and
-tabulated U (ISO 6946, Rsi 0.13, Rse 0.04), with the solar absorptance of the
-sustainable-walls-uvalues dataset (colour of the unrendered unit).
+tabulated U (ISO 6946, Rsi 0.13, Rse 0.04), and the solar absorptance of the external finish. The walls of the dwellings are normally
+rendered, so the base case gives every wall the absorptance of a rendered, painted surface
+(RENDER_ABS = 0.65); set the environment variable WALL_FINISH=bare to use the colour of the
+unrendered unit instead (BARE_ABS, the sensitivity case written by colour_check.py).
 """
 import csv, os, sys
 from multiprocessing import Pool
@@ -13,14 +15,25 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import runner
 from run_36 import CALIBRATED
 
-# U measured, U tabulated, thickness, density, cp, solar absorptance
+# solar absorptance of the bare (unrendered) unit, from its colour
+BARE_ABS = {"Concrete (ref.)": 0.65, "Adobe-type block": 0.55, "Volcanic stone (recinto)": 0.85,
+            "Tepetate ashlar": 0.45, "SBC block (solid)": 0.60, "SBC block (hollow)": 0.60}
+RENDER_ABS = 0.65
+FINISH = os.environ.get("WALL_FINISH", "rendered")
+
+
+def _abs(m):
+    return BARE_ABS[m] if FINISH == "bare" else RENDER_ABS
+
+
+# U measured, U tabulated, thickness, density, cp, solar absorptance of the finish
 WALLS = {
-    "Concrete (ref.)":          (2.16, 3.00, 0.12, 1200, 880, 0.65),
-    "Adobe-type block":         (2.07, 2.44, 0.12, 1600, 1000, 0.55),
-    "Volcanic stone (recinto)": (2.73, 3.29, 0.12, 1400, 900, 0.85),
-    "Tepetate ashlar":          (1.50, 2.21, 0.20, 1500, 1000, 0.45),
-    "SBC block (solid)":        (1.89, 2.59, 0.12, 1250, 1000, 0.60),
-    "SBC block (hollow)":       (2.21, 1.99, 0.15, 900, 1000, 0.60),
+    "Concrete (ref.)":          (2.16, 3.00, 0.12, 1200, 880, _abs("Concrete (ref.)")),
+    "Adobe-type block":         (2.07, 2.44, 0.12, 1600, 1000, _abs("Adobe-type block")),
+    "Volcanic stone (recinto)": (2.73, 3.29, 0.12, 1400, 900, _abs("Volcanic stone (recinto)")),
+    "Tepetate ashlar":          (1.50, 2.21, 0.20, 1500, 1000, _abs("Tepetate ashlar")),
+    "SBC block (solid)":        (1.89, 2.59, 0.12, 1250, 1000, _abs("SBC block (solid)")),
+    "SBC block (hollow)":       (2.21, 1.99, 0.15, 900, 1000, _abs("SBC block (hollow)")),
 }
 REF = "Concrete (ref.)"
 CITIES = {"Mexico City": ("CDMX", 15.3), "Merida": ("Merida", 26.5), "Hermosillo": ("Hermosillo", 24.4)}

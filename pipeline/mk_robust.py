@@ -207,7 +207,16 @@ for c in CLIM:
 # ---------------- end-to-end paired Monte-Carlo ----------------
 N=10000; rng=np.random.default_rng(2026)
 MCR={c:{} for c in CLIM}
-uU={m:rng.normal(1,0.05,N) for m in MATS}
+# relative standard uncertainty of each measured U (k=1), from the GUM budget of the measurement
+# campaign (Garcia Kerdan et al., Buildings 2026): Type B (plate calibration, surface temperatures,
+# logger) about 2.5% on U, combined in quadrature with the Type A between-run/window repeatability
+# of each specimen (concrete 1%, earth block 5%, volcanic stone 5%, tepetate 3%, solid SBC 4%, hollow SBC 7%)
+U_TYPE_B=2.5
+U_REPEAT={"Concrete (ref.)":1.0,"Adobe-type block":5.0,"Volcanic stone (recinto)":5.0,"Tepetate ashlar":3.0,
+          "SBC block (solid)":4.0,"SBC block (hollow)":7.0}
+U_UNC={m:float(np.hypot(U_TYPE_B,U_REPEAT[m]))/100 for m in MATS}
+U_UNC_INS=0.05     # insulated benchmark: not measured as a whole; EPS conductivity and fixing assumed at 5%
+uU={m:rng.normal(1,U_UNC[m],N) for m in MATS}
 uK={m:rng.uniform(0.7,1.3,N) for m in MATS}
 zc=rng.standard_normal(N)                                    # shared background (cement/energy) component
 g={}
@@ -221,7 +230,7 @@ fg=rng.uniform(0.25,0.444,N); ce=rng.triangular(1.2,3.5,4.5,N); rr=rng.uniform(0
 pf={m:rng.normal(1,0.10,N) for m in MATS}; pf[CC]=pf[SOLID]; pf[INS]=pf[REF]
 PV=(1-(1+rr)**(-T))/rr
 if INS in ALT:   # drawn last so that the samples of the other walls are unchanged
-    uU[INS]=rng.normal(1,0.05,N); uK[INS]=rng.uniform(0.7,1.3,N)
+    uU[INS]=rng.normal(1,U_UNC_INS,N); uK[INS]=rng.uniform(0.7,1.3,N)
     se=np.sqrt(np.log(1+(EPS_CV/100)**2)); g[INS]=g[REF]+np.exp(np.log(EPS_A13)-se*se/2+se*rng.standard_normal(N))
     ins_cost=rng.uniform(210,400,N)
 def dem(c,m):
@@ -261,7 +270,7 @@ COMFORT=lca_inputs.comfort()
 N_PROG=1.8e6                                           # new dwellings (Vivienda para el Bienestar)
 SCALE={c:{m:dict(dCO2_Mt=BASE[c][m]["dCO2"]*N_PROG/1e6,dC_bnUSD=BASE[c][m]["dC"]*N_PROG/FX/1e9) for m in ALT} for c in CLIM}
 
-json.dump(dict(COMFORT=COMFORT,SCALE=SCALE,N_PROG=N_PROG,INS=INS,EPS_A13=EPS_A13,EPS_CV=EPS_CV,EPS_SOURCE=EPS_SOURCE,INS_COST=INS_COST,HC2050=HC2050,LCA_SOURCE=LCA_SOURCE,ENERGY_SOURCE=ENERGY_SOURCE,DERIV_SOURCE=DERIV_SOURCE,LIN_ERR=max(chk),CV=CV,A1A3=A1A3,HC=HC,HCT=HCT,BASE=BASE,SCEN=SCEN,EQ=EQ,UONLY=UONLY,OAT=OAT,MC=MCR,BAND=BAND,TAB7=TAB7,
+json.dump(dict(U_UNC=U_UNC,U_UNC_INS=U_UNC_INS,COMFORT=COMFORT,SCALE=SCALE,N_PROG=N_PROG,INS=INS,EPS_A13=EPS_A13,EPS_CV=EPS_CV,EPS_SOURCE=EPS_SOURCE,INS_COST=INS_COST,HC2050=HC2050,LCA_SOURCE=LCA_SOURCE,ENERGY_SOURCE=ENERGY_SOURCE,DERIV_SOURCE=DERIV_SOURCE,LIN_ERR=max(chk),CV=CV,A1A3=A1A3,HC=HC,HCT=HCT,BASE=BASE,SCEN=SCEN,EQ=EQ,UONLY=UONLY,OAT=OAT,MC=MCR,BAND=BAND,TAB7=TAB7,
                SHARE={f"{c}|{m}":v for (c,m),v in SHARE.items()},MASS=MASS,DIST=DIST,BIO=BIO,BIO_DWELLING={m:[v*Aw/1000 for v in t] for m,t in BIO.items()},C_FRAC=C_FRAC,AW=Aw),
           open(f"{OUT}/robust_results.json","w"),indent=1,default=float)
 

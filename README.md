@@ -1,12 +1,14 @@
-# Wall materials for urban housing: energy simulation + LCA framework
+# Wall materials for social housing: energy simulation + LCA framework
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24485678.svg)](https://doi.org/10.5281/zenodo.24485678)
 
 Code and data for the article:
 
-> García Kerdán I., Pérez Pastrana L.E., Gori V. *Integrated energy simulation and life cycle assessment of sustainable construction materials for urban housing: from measured U-values to whole-life carbon and cost.* Energy (under review).
+> García Kerdán I., Pérez Pastrana L.E., Gori V. *Integrated energy simulation and life cycle assessment of sustainable construction materials for social housing: from measured U-values to whole-life carbon and cost.* Energy (under review).
 
 The framework links four stages: **(1)** measured wall transmittance → **(2)** a calibrated EnergyPlus model of a social-housing dwelling in three Mexican climates → **(3)** production carbon (A1–A3) from Brightway/ecoinvent plus transport (A4) and operation (B6) → **(4)** carbon offset and net present cost against a concrete-block reference, with Monte Carlo, scenario and sensitivity analyses.
+
+Every wall is modelled **rendered and painted** (solar absorptance 0.65), as the walls of the case-study dwellings are; the colour of the bare, unrendered unit is a sensitivity case (`WALL_FINISH=bare`, `colour_check.py`). The measured U of each wall carries the relative standard uncertainty of the GUM budget of the measurement campaign (2.7–7.4%).
 
 Seven walls are compared: lightweight concrete block (reference), stabilised earth block, volcanic stone (*recinto*), *tepetate* ashlar, and solid, hollow and city-cast sargassum-based concrete (SBC) blocks, plus an **insulated concrete benchmark** (the reference block with 25 mm EPS external insulation). The cities are Mexico City, Mérida and Hermosillo. Every wall is assessed **with air conditioning** (energy, carbon, cost) and **free-running** (adaptive thermal comfort, EN 16798-1), in the **present** and the **2041–2060 climate** (CMIP6 SSP2-4.5), and the results are scaled to the 1.8 million dwellings of the national housing programme.
 
@@ -56,7 +58,7 @@ wall-energy-lca-mexico/
 │   ├── calib.py              replays the 13 DesignBuilder runs, prints NMBE and CV(RMSE)
 │   ├── run_extensions.py     insulated benchmark, free-running comfort, 2050 climate (morphs the weather files)
 │   ├── run_variants.py       end- and mid-terrace units, uninsulated roof, reflective coating on concrete
-│   ├── colour_check.py       optional: removes the effect of wall colour (absorptance 0.65 for all)
+│   ├── colour_check.py       sensitivity: every wall with the colour of its bare, unrendered unit
 │   ├── db_runs.json          summary results of the original DesignBuilder runs
 │   ├── example/              one ready-made IDF (open it in EnergyPlus / IDF Editor)
 │   ├── weather/              the three TMYx weather files, with credits; weather/2050/ the morphed files
@@ -64,7 +66,8 @@ wall-energy-lca-mexico/
 ├── pipeline/                 LEVEL 1
 │   ├── run_all.py            ← run this: reproduces everything
 │   ├── mk_robust.py          offsets, costs, Monte Carlo, scenarios, sensitivity
-│   ├── mk_variants.py        dwelling variants, rendered walls, 10% U uncertainty, LPG heating (Tables S12–S17)
+│   ├── mk_variants.py        dwelling variants, bare walls, 10% U uncertainty, LPG heating (Tables S12–S17)
+│   ├── mk_tables.py          writes the LaTeX rows of every numerical table to ../tables/
 │   ├── lca_inputs.py         reads the tables in inputs/
 │   ├── mk_*.py               one script per figure group
 │   ├── sim_engine.py         simplified 5R1C model (fallback only)
@@ -187,7 +190,7 @@ For the dwelling and finish variants of the revised paper (Tables S14–S18):
 ```bash
 python run_variants.py
 ```
-This runs 108 cases (detached unit with a bare roof slab, end-of-terrace units with the east or the west wall shared, mid-terrace units with and without it, and the concrete wall with a reflective coating) and writes `energyplus_variants.csv`, copied to `pipeline/inputs/` (with `colour_check.py` writing `energyplus_colour_check.csv` for the rendered-wall case). Then run `pipeline/mk_variants.py` (in Spyder: open it and press F5), which writes `variants_results.json`. It also computes the Mexico City offsets with LPG instead of electric heating (IPCC default emission factor, appliance efficiency 0.75–0.95; Table S17).
+This runs 108 cases (detached unit with a bare roof slab, end-of-terrace units with the east or the west wall shared, mid-terrace units with and without it, and the concrete wall with a reflective coating) and writes `energyplus_variants.csv`, copied to `pipeline/inputs/` (with `colour_check.py` writing `energyplus_colour_check.csv` for the bare-wall case). Then run `pipeline/mk_variants.py` (in Spyder: open it and press F5), which writes `variants_results.json`. It also computes the Mexico City offsets with LPG instead of electric heating (IPCC default emission factor, appliance efficiency 0.75–0.95; Table S17).
 
 `density_check.py` reruns the reference block with density-matched tabulated conductivities (0.57 and 0.46 W m⁻¹ K⁻¹; Table S18) and writes `energyplus_density_check.csv`.
 
@@ -306,6 +309,6 @@ The wall names (e.g. `"SBC block (solid)"`) are used as keys across the scripts.
 
 **Funding:** Secretaría de Educación, Ciencia, Tecnología e Innovación de la Ciudad de México (SECTEI), agreement SECTEI/105/2025.
 
-**How to cite:** please cite the article and this repository: García Kerdán I., Pérez Pastrana L.E., Gori V. (2026). *Integrated energy simulation and life cycle assessment of sustainable construction materials for urban housing: code and data*. Zenodo. https://doi.org/10.5281/zenodo.24485678
+**How to cite:** please cite the article and this repository: García Kerdán I., Pérez Pastrana L.E., Gori V. (2026). *Integrated energy simulation and life cycle assessment of sustainable construction materials for social housing: code and data*. Zenodo. https://doi.org/10.5281/zenodo.24485678
 
 **Contact:** Iván García Kerdán, Tecnologico de Monterrey, School of Engineering and Sciences, Mexico City, Mexico.

@@ -1,0 +1,16 @@
+city,material,case,absorptance,heating_kwh_m2,cooling_kwh_m2
+Mexico City,Adobe-type block,bare,0.55,18.729,1.138
+Mexico City,Volcanic stone (recinto),bare,0.85,15.04,24.249
+Mexico City,Tepetate ashlar,bare,0.45,15.008,0.064
+Mexico City,SBC block (solid),bare,0.6,16.455,2.597
+Mexico City,SBC block (hollow),bare,0.6,21.021,4.161
+Merida,Adobe-type block,bare,0.55,0.0,192.717
+Merida,Volcanic stone (recinto),bare,0.85,0.001,299.038
+Merida,Tepetate ashlar,bare,0.45,0.0,151.962
+Merida,SBC block (solid),bare,0.6,0.0,199.806
+Merida,SBC block (hollow),bare,0.6,0.0,214.655
+Hermosillo,Adobe-type block,bare,0.55,6.151,192.74
+Hermosillo,Volcanic stone (recinto),bare,0.85,6.323,325.719
+Hermosillo,Tepetate ashlar,bare,0.45,4.253,143.195
+Hermosillo,SBC block (solid),bare,0.6,5.589,198.094
+Hermosillo,SBC block (hollow),bare,0.6,7.189,218.175

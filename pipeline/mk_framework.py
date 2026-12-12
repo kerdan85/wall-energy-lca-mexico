@@ -16,10 +16,10 @@ LOGO={"eplus":trim(f"{OUT}/assets/logo_energyplus.png"),"bw":trim(f"{OUT}/assets
 FW,FH=7.4,8.4
 fig=plt.figure(figsize=(FW,FH)); bg=fig.add_axes([0,0,1,1]); bg.set_xlim(0,1); bg.set_ylim(0,1); bg.axis("off")
 X0=[0.035,0.280,0.525,0.770]; CW=0.195; C=[x+CW/2 for x in X0]; TY,TH=0.818,0.128
-HEAD=["MEASURE","SIMULATE","ASSESS","INTEGRATE"]
+HEAD=["THERMAL\nMEASUREMENT","ENERGY\nSIMULATION","LIFE-CYCLE\nASSESSMENT","COST AND CARBON\nINTEGRATION"]
 for i,x in enumerate(X0):
     bg.add_patch(Rectangle((x-0.008,0.022),CW+0.016,0.742,fc="none",ec="#b5b5b5",lw=0.7,ls=(0,(1,2.2)),zorder=0))
-    bg.text(x,0.978,f"0{i+1}",fontsize=17,color="#c4c4c4",fontweight="bold",va="center"); bg.text(x+0.052,0.981,HEAD[i],fontsize=9.2,color=INK,fontweight="bold",va="center")
+    bg.text(x,0.978,f"0{i+1}",fontsize=17,color="#c4c4c4",fontweight="bold",va="center"); bg.text(x+0.052,0.979,HEAD[i],fontsize=7.4,color=INK,fontweight="bold",va="center",linespacing=1.05)
     bg.add_patch(Rectangle((x,TY),CW,TH,fc="white",ec=LINE,lw=0.7,zorder=1))
 def fitimg(ax,im,cx=0.5,cy=0.5):
     bb=ax.get_position(); asp=(bb.width*FW)/(bb.height*FH); W,H=im.size
@@ -72,22 +72,23 @@ h2=H_/2; c1,c2,c3,c4=C
 node(c1,R[1],"Six wall materials\n(1 m$^2$ test walls)","term"); node(c1,R[2],"Two-room chamber test\n$\\Delta T\\approx$13 K, heat-flow meter")
 node(c1,R[3],"3 estimators\nagree within 5%?","dec",w=0.16,h=0.066); node(c1,R[4],"Measured $U$, assigned $\\kappa$\n(input set 1)","data"); node(c1,R[5],"Tabulated $U$\n(input set 2)","data")
 arrow([(c1,R[1]-h2),(c1,R[2]+h2)]); arrow([(c1,R[2]-h2),(c1,R[3]+0.033)]); arrow([(c1,R[3]-0.033),(c1,R[4]+h2)],"yes",(c1+0.016,R[3]-0.041))
-arrow([(c1-0.08,R[3]),(c1-0.092,R[3]),(c1-0.092,R[2]),(c1-W_/2,R[2])],"no: longer\nwindow",(c1-0.071,R[3]+0.034))
+arrow([(c1-0.08,R[3]),(c1-0.092,R[3]),(c1-0.092,R[2]),(c1-W_/2,R[2])],"no: extend\nrecord",(c1-0.071,R[3]+0.034))
 bg.text(c1,R[5]-0.040,"ISO 10456 · ASHRAE · literature",fontsize=5.2,color=MUT,ha="center")
 # column 2
-node(c2,R[1],"DesignBuilder model\n(companion study)","data"); node(c2,R[2],"Rebuild in EnergyPlus,\ncalibrate to 13 runs"); node(c2,R[3],"TMYx weather files\n(3 cities)","data")
-node(c2,R[4],"EnergyPlus simulation\n6 materials $\\times$ 3 climates $\\times$ 2 sets",h=0.05); node(c2,R[5],"Annual demand\n$D_{meas}$ and $D_{tab}$","data"); node(c2,R[6],"Error of tabulated inputs\n$(D_{tab}-D_{meas})/D_{meas}$","out")
+node(c2,R[1],"DesignBuilder model\n(previous study [59])","data"); node(c2,R[2],"Rebuild in EnergyPlus,\ncalibrate to 13 runs"); node(c2,R[3],"TMYx weather files\n(3 cities)","data")
+node(c2,R[4],"EnergyPlus 25.1 simulation\n6 walls $\\times$ 3 climates $\\times$ 2 $U$ sets",h=0.05); node(c2,R[5],"Annual demand\n$D_{\\mathrm{meas}}$ and $D_{\\mathrm{tab}}$","data"); node(c2,R[6],"Error of tabulated inputs\n$(D_{\\mathrm{tab}}-D_{\\mathrm{meas}})/D_{\\mathrm{meas}}$","out")
 for a_,b_ in [(1,2),(2,3)]: arrow([(c2,R[a_]-h2),(c2,R[b_]+h2)])
 arrow([(c2,R[3]-h2),(c2,R[4]+0.025)]); arrow([(c2,R[4]-0.025),(c2,R[5]+h2)]); arrow([(c2,R[5]-h2),(c2,R[6]+h2)])
 arrow([(c1+W_/2-0.006,R[4]),(c2-W_/2,R[4])]); arrow([(c1+W_/2-0.006,R[5]),(c2-0.05,R[5]+0.012),(c2-0.05,R[4]-0.025)]) if False else arrow([(c1+W_/2-0.006,R[5]),(X0[1]-0.012,R[5]),(X0[1]-0.012,R[4]-0.014),(c2-W_/2,R[4]-0.014)])
 # column 3
-node(c3,R[1],"Material inventory +\necoinvent background","data"); node(c3,R[2],"Production A1–A3\nMonte Carlo, $n$ = 1,000"); node(c3,R[3],"Transport A4 = $m\\,d\\,e_T$\nroad distance source$\\rightarrow$city")
-node(c3,R[4],"Operation B6 = $E\\,A_f\\,N\\,f$\n(grid emission factor)"); node(c3,R[5],"Whole-life carbon\nper material and city","data"); node(c3,R[7],"Monte-Carlo, sensitivity\nand scenario analyses","out")
-for a_,b_ in [(1,2),(2,3),(3,4),(4,5)]: arrow([(c3,R[a_]-h2),(c3,R[b_]+h2)])
+node(c3,R[1],"Material inventory +\necoinvent 3.9.1 cut-off","data"); node(c3,R[2],"Production A1–A3\nBrightway 2.5, Monte Carlo\n$n$ = 1,000",h=0.058); node(c3,R[3],"Transport A4 = $m\\,d\\,e_\\mathrm{T}$\nroad distance source$\\rightarrow$city")
+node(c3,R[4],"Operation B6 = $E\\,A_\\mathrm{f}\\,N\\,f$\n(grid emission factor)"); node(c3,R[5],"Whole-life carbon\nper material and city","data"); node(c3,R[7],"Monte-Carlo, sensitivity\nand scenario analyses","out")
+arrow([(c3,R[1]-h2),(c3,R[2]+0.029)]); arrow([(c3,R[2]-0.029),(c3,R[3]+h2)])
+for a_,b_ in [(3,4),(4,5)]: arrow([(c3,R[a_]-h2),(c3,R[b_]+h2)])
 arrow([(c3,R[5]-h2),(c3,R[7]+h2)],col="#8a8a8a",ls=(0,(3,2)))
-arrow([(c2+W_/2,R[4]),(c3-W_/2,R[4])],"$D_{meas}$",((c2+c3)/2,R[4]+0.011))
+arrow([(c2+W_/2,R[4]),(c3-W_/2,R[4])],"$D_{\\mathrm{meas}}$",((c2+c3)/2,R[4]+0.011))
 # column 4
-node(c4,R[1],"Installed wall cost $p$\nelectricity tariff $c_e$","data"); node(c4,R[2],"Net present cost $\\Delta C$\nvs concrete"); node(c4,R[5],"Lifetime offset $\\Delta$CO$_2$\nvs concrete")
+node(c4,R[1],"Installed wall cost $p$\nelectricity tariff $c_\\mathrm{e}$","data"); node(c4,R[2],"Net present cost $\\Delta C$\nvs concrete"); node(c4,R[5],"Lifetime offset $\\Delta$CO$_2$\nvs concrete")
 node(c4,R[6],"$\\Delta$CO$_2$ > 0 ?","dec",w=0.14,h=0.058); node(c4,R[7],"$\\Delta C$ < 0 ?","dec",w=0.14,h=0.058)
 arrow([(c4,R[1]-h2),(c4,R[2]+h2)]); arrow([(c3+W_/2-0.006,R[5]),(c4-W_/2,R[5])]); arrow([(c4,R[5]-h2),(c4,R[6]+0.029)]); arrow([(c4,R[6]-0.029),(c4,R[7]+0.029)],"yes",(c4+0.016,R[6]-0.037))
 arrow([(c4+W_/2,R[2]),(0.981,R[2]),(0.981,R[7]),(c4+0.07,R[7])]); arrow([(c2+W_/2,R[4]+0.016),(X0[2]-0.012,R[4]+0.016),(X0[2]-0.012,(R[1]+R[2])/2),(X0[3]-0.012,(R[1]+R[2])/2),(X0[3]-0.012,R[2]),(c4-W_/2,R[2])],col="#8a8a8a",ls=(0,(3,2)))
@@ -101,10 +102,9 @@ bg.text(lx,ly+0.03,"SYMBOLS",fontsize=5.8,color=MUT,fontweight="bold")
 for k,(kind,lab) in enumerate([("proc","process / calculation"),("data","data or intermediate result"),("dec","check / decision"),("out","reported result")]):
     y=ly-0.028*k; node(lx+0.022,y,"",kind,w=0.04,h=0.017 if kind!="dec" else 0.022); bg.text(lx+0.052,y,lab,fontsize=5.8,color=INK,va="center")
 bg.plot([lx-0.004,lx+0.03],[ly-0.028*4,ly-0.028*4],color="#8a8a8a",lw=0.8,ls=(0,(3,2))); bg.text(lx+0.052,ly-0.028*4,"secondary data flow",fontsize=5.8,color=INK,va="center")
-bg.text(c2,R[7]+0.012,"Loop over 6 materials, 3 climates\nand 2 input sets (36 runs)",fontsize=5.8,color=MUT,ha="center",va="center",style="italic")
 # extension runs (revision 2): insulated benchmark, free-running comfort, 2050 weather
-node(c2,R[8],"Extension runs: +25 mm EPS\nbenchmark, free-running,\n2050 morphed weather","proc",h=0.058)
-node(c2,R[9]+0.012,"Overheating degree-hours\nand 2050 demand","out")
-arrow([(c2,R[7]-0.012),(c2,R[8]+0.029)]); arrow([(c2,R[8]-0.029),(c2,R[9]+0.012+h2)])
+node(c2,R[8],"Extension runs:\nEPS benchmark, free-running,\n2041–2060 climate, terrace\nposition, bare wall finish","proc",h=0.07)
+node(c2,R[9]+0.012,"Comfort degree-hours,\n2050 demand, variants","out")
+arrow([(c2-W_/2,R[4]-0.019),(X0[1]+0.003,R[4]-0.019),(X0[1]+0.003,R[8]),(c2-W_/2,R[8])]); arrow([(c2,R[8]-0.035),(c2,R[9]+0.012+h2)])
 arrow([(c2+W_/2,R[8]),(X0[2]-0.012,R[8]),(X0[2]-0.012,R[7]),(c3-W_/2,R[7])],col="#8a8a8a",ls=(0,(3,2)))
 plt.savefig(f"{OUT}/nat_framework.png",dpi=350,facecolor="white"); __import__("shutil").copy(f"{OUT}/nat_framework.png",f"{DST}/nat_framework.png"); print("framework saved")

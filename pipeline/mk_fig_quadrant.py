@@ -17,7 +17,8 @@ MATS=["Tepetate ashlar","Adobe-type block","SBC block (solid)","SBC block (solid
 INS="Concrete + EPS (insulated)"
 if INS in R["BASE"]["CDMX"]: MATS=[INS]+MATS
 NAME={"Tepetate ashlar":"Tepetate","Adobe-type block":"Earth block","SBC block (solid)":"SBC solid","SBC block (hollow)":"SBC hollow","Volcanic stone (recinto)":"Volcanic stone","SBC block (solid, city-cast)":"SBC solid, city-cast","Concrete + EPS (insulated)":"Insulated concrete"}
-WW="#6f8f7f"; PA="#8fa3b5"; NO="#b98a5a"
+WW="#3d7c62"; PA="#4c78a8"; NO="#c58b4c"   # distinct hues; the middle class is also hatched
+import matplotlib as _mpl; _mpl.rcParams["hatch.color"]="white"; _mpl.rcParams["hatch.linewidth"]=0.8
 def verdict(b):
     if b["dCO2"]>0.5 and b["dC"]<0: return WW
     if b["dCO2"]>0.5: return PA
@@ -30,7 +31,7 @@ for j,c in enumerate(CLIM):
         ax=axes[i,j]
         for yy,m in zip(y,MATS):
             b=R["BASE"][c][m]; q=R["MC"][c][m]; v=b[key]*sc; a,z=q[lo]*sc,q[hi]*sc
-            ax.barh(yy,v,height=0.62,color=verdict(b),linewidth=0,zorder=3)
+            ax.barh(yy,v,height=0.62,color=verdict(b),hatch=("////" if verdict(b)==PA else None),linewidth=0,zorder=3)
             ax.plot([a,z],[yy,yy],color=INK,lw=0.8,zorder=4)
             for e in (a,z): ax.plot([e,e],[yy-0.12,yy+0.12],color=INK,lw=0.8,zorder=4)
             right=max(v,z)>abs(min(v,a)) or v>=0
@@ -46,7 +47,7 @@ for j,c in enumerate(CLIM):
 axes[0,1].set_xlabel("Lifetime CO$_2$ offset relative to concrete (t CO$_2$-eq per dwelling)   positive = less carbon $\\rightarrow$",fontsize=7.6)
 axes[1,1].set_xlabel("Net present cost relative to concrete (10$^3$ USD per dwelling, 50 yr, 5% real)   $\\leftarrow$ negative = saves money",fontsize=7.6)
 
-fig.legend(handles=[Patch(fc=WW,label="Less carbon and cheaper"),Patch(fc=PA,label="Less carbon at a net cost"),Patch(fc=NO,label="No carbon benefit"),
+fig.legend(handles=[Patch(fc=WW,label="Less carbon and cheaper"),Patch(fc=PA,hatch="////",label="Less carbon at a net cost"),Patch(fc=NO,label="No carbon benefit"),
                     ml.Line2D([],[],color=INK,lw=0.8,marker="|",ms=5,label="P5–P95 (Monte-Carlo)")],
            loc="lower center",ncol=4,fontsize=7.2,frameon=False,handlelength=1.2,columnspacing=1.6,bbox_to_anchor=(0.5,-0.005))
 plt.tight_layout(rect=[0.02,0.055,1,1],h_pad=1.4,w_pad=0.8); fig.text(0.012,0.955,"a",fontsize=10,fontweight="bold"); fig.text(0.012,0.50,"b",fontsize=10,fontweight="bold"); plt.savefig(f"{OUT}/nat_costcarbon.png"); shutil.copy(f"{OUT}/nat_costcarbon.png",f"{DST}/nat_costcarbon.png"); print("ok")
