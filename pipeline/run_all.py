@@ -20,7 +20,7 @@ STEPS = [("sim_engine.py", "simplified hourly 5R1C model (fallback only, used if
          ("mk_fig_extra.py", "decomposition of the offset and abatement cost"),
          ("mk_map.py", "map of sources, cities and climates"),
          ("mk_figs_v3.py", "case-study dwelling, system boundary, multi-criteria"),
-         ("mk_materials_plate.py", "materials plate"),
+         ("mk_fig_walls.py", "Fig. 3: wall sections and U against heat capacity"),
          ("mk_framework.py", "methodological framework"),
          ("mk_tables.py", "LaTeX rows of every numerical table -> ../tables")]
 for f, what in STEPS:
